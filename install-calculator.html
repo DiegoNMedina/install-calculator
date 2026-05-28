@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SV Solutions — Installation Estimator (Internal)</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Roboto+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Inter',sans-serif;background:#eef5fb;padding:24px;min-height:100vh;}
+  .wrap{font-family:'Inter',sans-serif;background:#ffffff;color:#0c2435;padding:26px;border-radius:16px;max-width:880px;margin:0 auto;border:1px solid #e2eef7;box-shadow:0 4px 24px rgba(4,139,231,0.08);}
+  .top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:2px;}
+  h1{font-family:'Archivo',sans-serif;font-size:21px;font-weight:800;letter-spacing:-0.02em;color:#048be7;}
+  .badge{font-family:'Roboto Mono',monospace;font-size:10px;color:#048be7;letter-spacing:.14em;text-transform:uppercase;border:1px solid #b8e0fa;background:#e9f6fe;padding:3px 8px;border-radius:5px;}
+  .sub{color:#5d7488;font-size:12.5px;margin-bottom:22px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;}
+  @media(max-width:620px){.grid{grid-template-columns:1fr;}}
+  label{display:block;font-size:11.5px;color:#365063;margin-bottom:6px;font-weight:600;}
+  input[type=number],select{width:100%;background:#fff;border:1px solid #cfe4f2;color:#0c2435;padding:11px 13px;border-radius:9px;font-size:15px;font-family:'Roboto Mono',monospace;}
+  select{appearance:none;cursor:pointer;}
+  input:focus,select:focus{outline:none;border-color:#048be7;box-shadow:0 0 0 3px rgba(4,139,231,0.15);}
+  .seg{display:flex;gap:6px;}
+  .seg button{flex:1;padding:10px 4px;border-radius:9px;border:1px solid #cfe4f2;background:#fff;color:#365063;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;transition:.15s;font-weight:500;}
+  .seg button.on{background:#048be7;color:#fff;border-color:#048be7;font-weight:700;}
+  .seg button:disabled{opacity:0.35;cursor:not-allowed;}
+  .hint{font-size:11px;color:#86a0b4;margin-top:6px;font-family:'Roboto Mono',monospace;}
+  .modechip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-family:'Roboto Mono',monospace;padding:5px 9px;border-radius:6px;background:#e9f6fe;border:1px solid #b8e0fa;color:#365063;margin-top:6px;}
+  .modechip b{color:#048be7;}
+  .out{margin-top:24px;background:#fff;border:1px solid #e2eef7;border-radius:13px;overflow:hidden;box-shadow:0 2px 10px rgba(4,139,231,0.06);}
+  .row{display:flex;justify-content:space-between;padding:11px 18px;font-size:13.5px;border-bottom:1px solid #f0f6fb;}
+  .row span:first-child{color:#5d7488;}
+  .row span:last-child{font-family:'Roboto Mono',monospace;color:#0c2435;}
+  .row.muted span:last-child{color:#9fb4c5;}
+  .total{background:#048be7;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;}
+  .total .l{font-family:'Archivo',sans-serif;font-size:13px;color:#cfeaff;text-transform:uppercase;letter-spacing:.1em;font-weight:700;}
+  .total .v{font-family:'Archivo',sans-serif;font-size:25px;color:#fff;font-weight:800;}
+  .quote{margin-top:13px;padding:15px 17px;background:#e9f6fe;border-radius:11px;border-left:3px solid #048be7;}
+  .quote .q{font-size:10.5px;color:#5d7488;text-transform:uppercase;letter-spacing:.12em;margin-bottom:5px;}
+  .quote .qv{font-family:'Archivo',sans-serif;font-size:21px;color:#048be7;font-weight:800;}
+  .note{font-size:10.5px;color:#9fb4c5;margin-top:14px;line-height:1.55;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Installation Estimator</h1>
+    <span class="badge">Internal &middot; standardized</span>
+  </div>
+  <p class="sub">Enter the job, get a customer-ready estimate. Breakdown stays internal.</p>
+
+  <div class="grid">
+    <div>
+      <label>Number of panels</label>
+      <input type="number" min="0" id="panels" value="15">
+      <div class="hint" id="panelHint"></div>
+    </div>
+
+    <div>
+      <label>Panel type</label>
+      <div class="seg" id="sizeSeg">
+        <button data-size="500" class="on">500x500</button>
+        <button data-size="960">960x960</button>
+      </div>
+      <div class="hint">Nanolite &amp; OUT RENTAL = 500x500</div>
+    </div>
+
+    <div>
+      <label>State</label>
+      <select id="stateSel"></select>
+      <div class="modechip">default: <b id="defaultMode"></b></div>
+    </div>
+
+    <div>
+      <label id="modeLabel">Travel mode (override)</label>
+      <div class="seg" id="modeSeg">
+        <button data-mode="local">Local</button>
+        <button data-mode="drive">Drive</button>
+        <button data-mode="fly">Fly</button>
+      </div>
+      <div class="hint" id="modeHint"></div>
+    </div>
+
+    <div>
+      <label>Technicians</label>
+      <div class="seg" id="techSeg">
+        <button data-tech="1" class="on">1</button>
+        <button data-tech="2">2</button>
+        <button data-tech="3">3</button>
+      </div>
+      <div class="hint" id="techHint">+$2,000 per extra tech</div>
+    </div>
+  </div>
+
+  <div class="out" id="breakdown"></div>
+
+  <div class="quote">
+    <div class="q">Estimate to give customer</div>
+    <div class="qv" id="quoteRange"></div>
+  </div>
+
+  <p class="note">
+    Standardized: $100/500-panel, $400/960-panel, with $2,500 / $2,750 minimums. Travel adds
+    Local $0 / Drive $1,500 / Fly $2,000; +$2,000 per extra tech; +$500 surcharge for NY &amp; NJ
+    (parking/tolls). Always monotonic. Only Texas can be Local or Drive — every other state is Fly.
+    For unusual installs, quote manually.
+  </p>
+</div>
+
+<script>
+  // ===== PRICING CONSTANTS (edit here to retune) =====
+  var PER_PANEL = { "500": 100, "960": 400 };
+  var MINIMUM   = { "500": 2500, "960": 2750 };
+  var TRIP_ADD  = { local: 0, drive: 1500, fly: 2000 };
+  var EXTRA_TECH = 2000;
+  // Extra travel surcharge for high-cost metros (parking, tolls, etc.)
+  var STATE_SURCHARGE = { "New York": 500, "New Jersey": 500 };
+
+  var STATES = [
+    "Alabama","Alaska","Arizona","Arkansas","California","Colorado",
+    "Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho",
+    "Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine",
+    "Maryland","Massachusetts","Michigan","Minnesota","Mississippi",
+    "Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey",
+    "New Mexico","New York","North Carolina","North Dakota","Ohio",
+    "Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina",
+    "South Dakota","Tennessee","Texas","Utah","Vermont","Virginia",
+    "Washington","West Virginia","Wisconsin","Wyoming"
+  ];
+  function defaultModeFor(state){ return state === "Texas" ? "drive" : "fly"; }
+
+  // Auto-suggest 2 techs at/above these panel counts (user can still change)
+  var TWO_TECH_FROM = { "500": 61, "960": 16 };
+  function suggestedTechs(size, panels){ return panels >= TWO_TECH_FROM[size] ? 2 : 1; }
+
+  // ===== STATE =====
+  // techsTouched: becomes true once the user manually picks a tech count,
+  // after which we stop auto-selecting and respect their choice.
+  var st = { panels:15, size:"500", state:"Texas", modeOverride:null, techs:1, techsTouched:false };
+
+  var fmt = function(n){ return "$" + Math.round(n).toLocaleString(); };
+  var round50 = function(n){ return Math.round(n/50)*50; };
+  var modeLabels = { local:"Local (Houston area)", drive:"Drive (van, up to 3 hr)", fly:"Fly (airfare + lodging)" };
+
+  // populate state dropdown
+  var sel = document.getElementById("stateSel");
+  STATES.forEach(function(s){
+    var o = document.createElement("option"); o.value=s; o.textContent=s; sel.appendChild(o);
+  });
+  sel.value = st.state;
+
+  function currentMode(){
+    var isTexas = st.state === "Texas";
+    if(!isTexas) return "fly";
+    return st.modeOverride || defaultModeFor(st.state);
+  }
+
+  function render(){
+    var isTexas = st.state === "Texas";
+    var mode = currentMode();
+
+    // Auto-select 2 techs for large jobs UNLESS the user has manually chosen.
+    if(!st.techsTouched){ st.techs = suggestedTechs(st.size, st.panels); }
+
+    // panel hint
+    document.getElementById("panelHint").textContent =
+      "$" + PER_PANEL[st.size] + "/panel \u00B7 min " + fmt(MINIMUM[st.size]);
+
+    // size buttons
+    Array.prototype.forEach.call(document.querySelectorAll("#sizeSeg button"), function(b){
+      b.classList.toggle("on", b.dataset.size === st.size);
+    });
+    // tech buttons
+    Array.prototype.forEach.call(document.querySelectorAll("#techSeg button"), function(b){
+      b.classList.toggle("on", +b.dataset.tech === st.techs);
+    });
+    // tech hint: note when 2 techs was auto-suggested for a large job
+    var autoSuggested = !st.techsTouched && suggestedTechs(st.size, st.panels) === 2;
+    document.getElementById("techHint").textContent = autoSuggested
+      ? "2 suggested for this size job \u2014 you can change it"
+      : "+$2,000 per extra tech";
+    // mode buttons (disable non-fly when not Texas)
+    Array.prototype.forEach.call(document.querySelectorAll("#modeSeg button"), function(b){
+      var disabled = !isTexas && b.dataset.mode !== "fly";
+      b.disabled = disabled;
+      b.classList.toggle("on", b.dataset.mode === mode);
+    });
+    document.getElementById("modeLabel").textContent = isTexas ? "Travel mode (override)" : "Travel mode (locked)";
+    document.getElementById("modeHint").textContent = isTexas
+      ? "set Local for Houston-area TX jobs"
+      : "non-Texas = Fly only (even if drivable)";
+    document.getElementById("defaultMode").textContent = modeLabels[mode];
+
+    // ===== math =====
+    var rawInstall = PER_PANEL[st.size] * st.panels;
+    var install = Math.max(rawInstall, MINIMUM[st.size]);
+    var atFloor = rawInstall < MINIMUM[st.size];
+    var tripAdd = TRIP_ADD[mode];
+    var techAdd = EXTRA_TECH * Math.max(st.techs - 1, 0);
+    var surcharge = STATE_SURCHARGE[st.state] || 0;
+    var total = install + tripAdd + techAdd + surcharge;
+
+    // breakdown
+    var bd = document.getElementById("breakdown");
+    bd.innerHTML = "";
+    function addRow(label, val, muted){
+      var div = document.createElement("div");
+      div.className = "row" + (muted ? " muted" : "");
+      div.innerHTML = "<span>"+label+"</span><span>"+val+"</span>";
+      bd.appendChild(div);
+    }
+    addRow("Install ("+st.panels+" x $"+PER_PANEL[st.size]+(atFloor?", min applied":"")+")", fmt(install));
+    if(tripAdd > 0) addRow("Travel - "+modeLabels[mode], "+"+fmt(tripAdd));
+    else addRow("Travel - "+modeLabels[mode], "none", true);
+    if(techAdd > 0) addRow("Extra technician(s)", "+"+fmt(techAdd));
+    if(surcharge > 0) addRow(st.state+" surcharge (parking/tolls)", "+"+fmt(surcharge));
+    var tot = document.createElement("div");
+    tot.className = "total";
+    tot.innerHTML = '<span class="l">Internal total</span><span class="v">'+fmt(total)+'</span>';
+    bd.appendChild(tot);
+
+    // customer range
+    var lo = round50(total*0.92), hi = round50(total*1.08);
+    document.getElementById("quoteRange").textContent = fmt(lo) + " - " + fmt(hi);
+  }
+
+  // ===== events =====
+  document.getElementById("panels").addEventListener("input", function(e){
+    st.panels = parseInt(e.target.value,10) || 0; st.techsTouched = false; render();
+  });
+  document.getElementById("sizeSeg").addEventListener("click", function(e){
+    if(e.target.dataset.size){ st.size = e.target.dataset.size; st.techsTouched = false; render(); }
+  });
+  document.getElementById("techSeg").addEventListener("click", function(e){
+    if(e.target.dataset.tech){ st.techs = +e.target.dataset.tech; st.techsTouched = true; render(); }
+  });
+  document.getElementById("modeSeg").addEventListener("click", function(e){
+    if(e.target.dataset.mode && !e.target.disabled){ st.modeOverride = e.target.dataset.mode; render(); }
+  });
+  sel.addEventListener("change", function(e){
+    st.state = e.target.value; st.modeOverride = null; render();
+  });
+
+  render();
+</script>
+</body>
+</html>
